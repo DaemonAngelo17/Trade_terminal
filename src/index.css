@@ -1,82 +1,142 @@
-@import url("https://fonts.googleapis.com/css2?family=VT323&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap');
 
+/* ─── TOKENS ───────────────────────────────────────────────────────────────── */
 :root {
-  --bg-color: #050505;
-  --text-color: #ffb000; /* Amber terminal default */
-  --highlight-color: #ffd000;
-  --dim-color: #8c6a00;
-  --error-color: #ff3333;
-  --success-color: #33ff33;
-  
-  --scanline-color: rgba(255, 176, 0, 0.05);
+  --bg:           #000000;
+  --amber:        #ffb000;
+  --amber-hi:     #ffd700;
+  --amber-dim:    #7a5200;
+  --amber-glow:   rgba(255, 176, 0, 0.18);
+  --amber-faint:  rgba(255, 176, 0, 0.06);
+  --green:        #39ff14;
+  --green-dim:    #1a7000;
+  --red:          #ff3c3c;
+  --red-dim:      #7a0000;
+  --panel-bg:     rgba(3, 3, 3, 0.97);
+  --border:       1px solid var(--amber-dim);
+  --font-main:    'VT323', monospace;
+  --font-mono:    'Share Tech Mono', monospace;
+  --scanline-glow: rgba(255, 176, 0, 0.055); /* used in body::before */
 }
 
-* {
+/* ─── COLOR MODES ───────────────────────────────────────────────────────────── */
+[data-mode="green"] {
+  --amber:        #00ff41;
+  --amber-hi:     #39ff70;
+  --amber-dim:    #006e1c;
+  --amber-glow:   rgba(0, 255, 65, 0.18);
+  --amber-faint:  rgba(0, 255, 65, 0.06);
+  --green:        #ffffff;
+  --green-dim:    #aaaaaa;
+  --red:          #ff6b6b;
+  --scanline-glow: rgba(0, 255, 65, 0.06);
+}
+[data-mode="blue"] {
+  --amber:        #00cfff;
+  --amber-hi:     #7df9ff;
+  --amber-dim:    #005577;
+  --amber-glow:   rgba(0, 207, 255, 0.18);
+  --amber-faint:  rgba(0, 207, 255, 0.06);
+  --green:        #00ffaa;
+  --green-dim:    #007755;
+  --red:          #ff4466;
+  --scanline-glow: rgba(0, 207, 255, 0.055);
+}
+[data-mode="white"] {
+  --amber:        #d8d8d8;
+  --amber-hi:     #ffffff;
+  --amber-dim:    #666666;
+  --amber-glow:   rgba(220, 220, 220, 0.18);
+  --amber-faint:  rgba(220, 220, 220, 0.06);
+  --green:        #00ee88;
+  --green-dim:    #005533;
+  --red:          #ff4444;
+  --scanline-glow: rgba(220, 220, 220, 0.045);
+}
+[data-mode="red"] {
+  --amber:        #ff4444;
+  --amber-hi:     #ff8888;
+  --amber-dim:    #880000;
+  --amber-glow:   rgba(255, 68, 68, 0.18);
+  --amber-faint:  rgba(255, 68, 68, 0.06);
+  --green:        #ffaa00;
+  --green-dim:    #885500;
+  --red:          #ffffff;
+  --scanline-glow: rgba(255, 68, 68, 0.055);
+}
+
+/* ─── RESET ─────────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+html, body, #root {
+  width: 100%;
+  height: 100%;
+}
+
 body {
-  font-family: 'VT323', monospace;
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  background: var(--bg);
+  color: var(--amber);
+  font-family: var(--font-main);
+  font-size: 16px;
+  line-height: 1.4;
   overflow: hidden;
   text-transform: uppercase;
+  /* Slight green phosphor tint over whole page */
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 50%, rgba(255,176,0,0.04) 0%, transparent 70%);
 }
 
-/* CRT Scanline Effect */
+/* ─── CRT EFFECTS ───────────────────────────────────────────────────────────── */
+/* Scanlines — visible dark bands + phosphor amber glow between them */
 body::before {
-  content: " ";
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  right: 0;
-  background: linear-gradient(
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
     to bottom,
-    var(--scanline-color) 50%,
-    transparent 50%
+    var(--scanline-glow)        0px,
+    rgba(0, 0, 0, 0.0)          2px,
+    rgba(0, 0, 0, 0.45)         3px,
+    rgba(0, 0, 0, 0.45)         4px,
+    transparent                 5px,
+    transparent                 7px
   );
-  background-size: 100% 4px;
-  z-index: 100;
+  background-size: 100% 7px;
   pointer-events: none;
+  z-index: 9998;
 }
 
-/* CRT Screen Glow */
+/* Vignette — disabled */
 body::after {
-  content: " ";
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  right: 0;
-  background: radial-gradient(
-    circle,
-    rgba(255, 176, 0, 0.03) 0%,
-    rgba(0, 0, 0, 0.4) 100%
-  );
-  z-index: 99;
-  pointer-events: none;
+  display: none;
 }
 
-/* Base styles for scrollbars */
-::-webkit-scrollbar {
-  width: 10px;
+/* CRT Noise layer */
+.crt-noise {
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  pointer-events: none;
+  z-index: 9996;
+  opacity: 0.4;
+  animation: noise-shift 0.15s steps(1) infinite;
 }
-::-webkit-scrollbar-track {
-  background: var(--bg-color);
-  border-left: 1px solid var(--dim-color);
+
+@keyframes noise-shift {
+  0%   { background-position: 0 0; }
+  25%  { background-position: 30px -40px; }
+  50%  { background-position: -20px 10px; }
+  75%  { background-position: 40px 20px; }
+  100% { background-position: 0 0; }
 }
-::-webkit-scrollbar-thumb {
-  background: var(--dim-color);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--highlight-color);
-}
+
+/* ─── SCROLLBARS ─────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar        { width: 6px; }
+::-webkit-scrollbar-track  { background: var(--bg); }
+::-webkit-scrollbar-thumb  { background: var(--amber-dim); border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: var(--amber); }
